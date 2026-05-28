@@ -1,0 +1,200 @@
+#include <iostream>
+
+class vector {
+private:
+    int* data;
+    unsigned int size_, 
+    unsigned int capacity_;
+
+    // Método privado para expandir a capacidade somando 10 unidades
+    void increase_capacity() {
+        unsigned int new_capacity = this->capacity_ + 10;
+        int* new_data = new int[new_capacity];
+
+        // Copia os elementos antigos para o novo array
+        for (unsigned int i = 0; i < this->size_; ++i) {
+            new_data[i] = this->data[i];
+        }
+
+        // Libera a memória do array antigo
+        delete[] this->data;
+
+        // Atualiza os ponteiros e a capacidade
+        this->data = new_data;
+        this->capacity_ = new_capacity;
+    }
+
+public:
+    // Construtor
+    vector() {
+        this->size_ = 0;
+        this->capacity_ = 10; 
+        this->data = new int[this->capacity];
+    }
+
+    // Destrutor
+    ~vector() {
+        delete[] this->data;
+    }
+
+    // Retorna a quantidade de elementos atuais
+    unsigned int size() {
+        return this->size_;
+    }
+
+    // Retorna a capacidade total de armazenamento atual
+    unsigned int capacity() {
+        return this->capacity_;
+    }
+
+    // Retorna a porcentagem ocupada do vetor (de 0.0 a 100.0)
+    double percent_occupied() {
+        if (this->capacity_ == 0) return 0.0;
+        return (static_cast<double>(this->size_) / this->capacity_) * 100.0;
+    }
+
+    // Insere um valor em um índice específico
+    bool insert_at(unsigned int index, int value) {
+        if (index > this->size_) 
+        return false;
+
+        if (this->size_ == this->capacity_) {
+            increase_capacity();
+        }
+
+        // Desloca os elementos para a direita para abrir espaço
+        for (unsigned int i = this->size_; i > index; --i) {
+            this->data[i] = this->data[i - 1];
+        }
+
+        this->data[index] = value;
+        this->size_++;
+        return true;
+    }
+
+    // Remove o elemento de um índice específico
+    bool remove_at(unsigned int index) {
+        if (index >= this->size_) 
+        return false;
+
+        // Desloca os elementos da direita para a esquerda, cobrindo o buraco
+        for (unsigned int i = index; i < this->size_ - 1; ++i) {
+            this->data[i] = this->data[i + 1];
+        }
+
+        this->size_--;
+        return true;
+    }
+
+    // Retorna o elemento em um índice
+    int get_at(unsigned int index) {
+        if (index < this->size_) {
+            return this->data[index];
+        }
+        return -1; //  caso o índice não exista
+    }
+
+    // limpa o vetor
+    void clear() {
+        this->size_ = 0;
+    }
+
+    // Insere no final
+    void push_back(int value) {
+        if (this->size_ == this->capacity_) {
+            increase_capacity();
+        }
+        this->data[this->size_] = value;
+        this->size_++;
+    }
+
+    // Insere no início
+    void push_front(int value) {
+        insert_at(0, value);
+    }
+
+    // Remove do final
+    bool pop_back() {
+        if (this->size_ == 0) return false;
+        this->size_--;
+        return true;
+    }
+
+    // Remove do início
+    bool pop_front() {
+        return remove_at(0);
+    }
+
+    // Retorna o primeiro elemento
+    int front() {
+        if (this->size_ > 0) return this->data[0];
+        return -1; 
+    }
+
+    // Retorna o último elemento
+    int back() {
+        if (this->size_ > 0) return this->data[this->size_ - 1];
+        return -1;
+    }
+
+    // Remove a primeira ocorrência de um valor específico
+    bool remove(int value) {
+        int index = find(value);
+        if (index != -1) {
+            return remove_at(index);
+        }
+        return false;
+    }
+
+    // Encontra o índice da primeira ocorrência de um valor (-1 se não encontrar)
+    int find(int value) {
+        for (unsigned int i = 0; i < this->size_; ++i) {
+            if (this->data[i] == value) return i;
+        }
+        return -1;
+    }
+
+    // Conta quantas vezes um valor aparece no vetor
+    int count(int value) {
+        int total = 0;
+        for (unsigned int i = 0; i < this->size_; ++i) {
+            if (this->data[i] == value) total++;
+        }
+        return total;
+    }
+
+    // Soma todos os elementos do vetor
+    int sum() {
+        int total_sum = 0;
+        for (unsigned int i = 0; i < this->size_; ++i) {
+            total_sum += this->data[i];
+        }
+        return total_sum;
+    }
+};
+
+// Teste
+int main() {
+    vector v;
+
+    v.push_back(30);
+    v.push_back(20);
+    v.push_back(2);
+    v.push_front(5);
+
+    std::cout << "Elementos no vetor: ";
+    for (unsigned int i = 0; i < v.size(); ++i) {
+        std::cout << v.get_at(i) << " ";
+    }
+    std::cout << "\n\n";
+
+    std::cout << "Primeiro elemento (front): " << v.front() << "\n";
+    std::cout << "Ultimo elemento (back): " << v.back() << "\n";
+    std::cout << "Soma de todos os elementos: " << v.sum() << "\n";
+    std::cout << "Porcentagem ocupada: " << v.percent_occupied() << "%\n\n";
+
+    v.pop_front(); 
+    v.remove(20);  
+
+    std::cout << "Apos remocoes (pop_front e remove 20): ";
+    for (unsigned int i =
